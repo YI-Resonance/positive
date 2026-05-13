@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="UTF-8">
+<title>正向表達小遊戲平台</title>
+<style>
+    body {
+        font-family: "Arial", sans-serif;
+        background: #f2f2f2;
+        text-align: center;
+        padding: 20px;
+    }
+    h1 { color: #333; margin-bottom: 10px; }
+    h2 { color: #444; }
+    .nav { margin-bottom: 20px; }
+    .nav button {
+        padding: 10px 20px; font-size: 16px; border: none; border-radius: 8px;
+        margin: 0 5px; cursor: pointer; background: #2196F3; color: white;
+    }
+    .nav button.active { background: #1976D2; }
+    .game { display: none; }
+    .box {
+        background: white; padding: 20px; width: 340px; margin: 20px auto;
+        border-radius: 12px; box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    .emoji { font-size: 60px; margin: 10px; }
+    .btn {
+        padding: 12px 25px; font-size: 18px; border: none; border-radius: 8px;
+        background: #4CAF50; color: white; cursor: pointer; margin: 10px;
+    }
+    .btn:hover { background: #45a049; }
+    .action-btn {
+        margin-top: 15px; padding: 10px 20px; font-size: 18px; border-radius: 8px;
+        border: none; cursor: pointer; background: #2196F3; color: white;
+    }
+    .action-btn:hover { background: #1976D2; }
+    .instruction { margin-top: 10px; font-size: 18px; color: #444; }
+    .sentence {
+        margin-top: 10px; font-size: 20px; font-weight: bold; color: #008000;
+        min-height: 30px;
+    }
+    #result1, #result2 {
+        margin-top: 20px; font-size: 22px; font-weight: bold; color: #444;
+        min-height: 40px;
+    }
+    .bottom-buttons { margin-top: 20px; }
+</style>
+</head>
+<body>
+
+<h1>正向表達小遊戲平台</h1>
+<p>遊戲 1：讚賞與安慰　｜　遊戲 2：處理分歧</p>
+
+<div class="nav">
+    <button id="tab1" class="active" onclick="showGame(1)">遊戲 1：讚賞與安慰</button>
+    <button id="tab2" onclick="showGame(2)">遊戲 2：處理分歧</button>
+</div>
+
+<!-- 遊戲 1 -->
+<div id="game1" class="game" style="display:block;">
+    <h2>遊戲 1：讚賞與安慰比賽</h2>
+    <button class="btn" onclick="generateScores()">顯示比賽結果</button>
+
+    <div class="box">
+        <div style="display:flex; justify-content:space-between;">
+            <div style="width:48%;">
+                <h3>玩家 A</h3>
+                <div id="scoreA">-</div>
+                <div id="emojiA" class="emoji">🙂</div>
+                <button id="btnA1" class="action-btn" style="display:none;" onclick="showSentence('A')">按此</button>
+                <div id="instructionA" class="instruction"></div>
+                <div id="sentenceA" class="sentence"></div>
+            </div>
+            <div style="width:48%;">
+                <h3>玩家 B</h3>
+                <div id="scoreB">-</div>
+                <div id="emojiB" class="emoji">🙂</div>
+                <button id="btnB1" class="action-btn" style="display:none;" onclick="showSentence('B')">按此</button>
+                <div id="instructionB" class="instruction"></div>
+                <div id="sentenceB" class="sentence"></div>
+            </div>
+        </div>
+        <div id="result1"></div>
+    </div>
+</div>
+
+<!-- 遊戲 2 -->
+<div id="game2" class="game">
+    <h2>遊戲 2：處理分歧小遊戲</h2>
+
+    <div class="box">
+        <h3 id="scene">情境：—</h3>
+        <div id="options2">
+            <span id="opt1" class="emoji">❔</span>
+            <span id="opt2" class="emoji">❔</span>
+        </div>
+        <div id="result2"></div>
+    </div>
+
+    <div class="bottom-buttons">
+        <button class="btn" onclick="pressButton('A')">學生 A 按此</button>
+        <button class="btn" onclick="pressButton('B')">學生 B 按此</button>
+        <br>
+        <button class="btn" style="background:#d9534f;" onclick="resetGame2()">清除（老師用）</button>
+    </div>
+</div>
+
+<script>
+/* ---------------- 切換遊戲（加入清除功能） ---------------- */
+
+function showGame(n) {
+    if (n === 1) {
+        resetGame2();   // 清除遊戲 2
+        document.getElementById('game1').style.display = 'block';
+        document.getElementById('game2').style.display = 'none';
+    } else {
+        resetGame1();   // 清除遊戲 1
+        document.getElementById('game1').style.display = 'none';
+        document.getElementById('game2').style.display = 'block';
+    }
+
+    document.getElementById('tab1').classList.toggle('active', n === 1);
+    document.getElementById('tab2').classList.toggle('active', n === 2);
+}
+
+/* ---------------- 遊戲 1：讚賞與安慰 ---------------- */
+
+let winner = "";
+let loser = "";
+
+const praiseSentences = [
+    "你做得好好呀！",
+    "我欣賞你嘅努力！",
+    "你真係好叻！"
+];
+
+const comfortSentences = [
+    "唔緊要，我哋下次再玩過。",
+    "你已經好努力啦。",
+    "我陪你一齊再試。"
+];
+
+function generateScores() {
+    let A = Math.floor(Math.random() * 11);
+    let B = Math.floor(Math.random() * 11);
+
+    document.getElementById("scoreA").innerText = A + " 分";
+    document.getElementById("scoreB").innerText = B + " 分";
+
+    document.getElementById("sentenceA").innerText = "";
+    document.getElementById("sentenceB").innerText = "";
+    document.getElementById("result1").innerText = "";
+
+    if (A > B) {
+        winner = "A"; loser = "B";
+        document.getElementById("emojiA").innerText = "😀";
+        document.getElementById("emojiB").innerText = "😣";
+    } else if (B > A) {
+        winner = "B"; loser = "A";
+        document.getElementById("emojiA").innerText = "😣";
+        document.getElementById("emojiB").innerText = "😀";
+    } else {
+        winner = "tie";
+        document.getElementById("emojiA").innerText = "🙂";
+        document.getElementById("emojiB").innerText = "🙂";
+    }
+
+    document.getElementById("btnA1").style.display = "block";
+    document.getElementById("btnB1").style.display = "block";
+
+    if (winner === "tie") {
+        document.getElementById("instructionA").innerText = "請互相讚賞對方";
+        document.getElementById("instructionB").innerText = "請互相讚賞對方";
+        document.getElementById("result1").innerText = "平手！互相讚賞最重要 💖";
+    } else {
+        document.getElementById("instructionA").innerText =
+            (winner === "A") ? "請安慰對方" : "請讚賞對方";
+        document.getElementById("instructionB").innerText =
+            (winner === "B") ? "請安慰對方" : "請讚賞對方";
+    }
+}
+
+function showSentence(player) {
+    let instruction = document.getElementById("instruction" + player).innerText;
+
+    if (instruction.includes("安慰")) {
+        let s = comfortSentences[Math.floor(Math.random() * comfortSentences.length)];
+        document.getElementById("sentence" + player).innerText = s;
+    } else {
+        let s = praiseSentences[Math.floor(Math.random() * praiseSentences.length)];
+        document.getElementById("sentence" + player).innerText = s;
+    }
+}
+
+function resetGame1() {
+    document.getElementById("scoreA").innerText = "-";
+    document.getElementById("scoreB").innerText = "-";
+    document.getElementById("emojiA").innerText = "🙂";
+    document.getElementById("emojiB").innerText = "🙂";
+    document.getElementById("instructionA").innerText = "";
+    document.getElementById("instructionB").innerText = "";
+    document.getElementById("sentenceA").innerText = "";
+    document.getElementById("sentenceB").innerText = "";
+    document.getElementById("result1").innerText = "";
+    document.getElementById("btnA1").style.display = "none";
+    document.getElementById("btnB1").style.display = "none";
+}
+
+/* ---------------- 遊戲 2：處理分歧 ---------------- */
+
+let pressedA = false;
+let pressedB = false;
+
+const scenes = {
+    "吃東西": ["🍔", "🍜", "🍣"],
+    "運動": ["⚽", "🏓", "🚴"],
+    "遊戲": ["♟️", "🃏", "🎤"]
+};
+
+function pressButton(player) {
+    if (player === "A") pressedA = true;
+    if (player === "B") pressedB = true;
+    checkBothPressed();
+}
+
+function checkBothPressed() {
+    if (pressedA && pressedB) generateScene();
+}
+
+function generateScene() {
+    const sceneNames = Object.keys(scenes);
+    const scene = sceneNames[Math.floor(Math.random() * sceneNames.length)];
+    document.getElementById("scene").innerText = "情境：" + scene;
+
+    const options = scenes[scene];
+    const opt1 = options[Math.floor(Math.random() * options.length)];
+    const opt2 = options[Math.floor(Math.random() * options.length)];
+
+    document.getElementById("opt1").innerText = opt1;
+    document.getElementById("opt2").innerText = opt2;
+
+    if (opt1 === opt2) {
+        document.getElementById("result2").innerText = "好啊，一起吧！😊";
+    } else {
+        document.getElementById("result2").innerText = "意見唔同，我哋可以點樣選擇？🤔";
+    }
+}
+
+function resetGame2() {
+    pressedA = false;
+    pressedB = false;
+    document.getElementById("scene").innerText = "情境：—";
+    document.getElementById("opt1").innerText = "❔";
+    document.getElementById("opt2").innerText = "❔";
+    document.getElementById("result2").innerText = "";
+}
+</script>
+
+</body>
+</html>
